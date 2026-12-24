@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Mean sojourn times in discriminatory processor sharing are monotone in the weights"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  In 2006 B. Kim and J. Kim conjectured that the mean number of jobs in the M/M/1 queue with discriminatory
+  processor sharing does not grow when the ratios of the weights of consecutive classes grow, where the classes
+  are in the order of their service rates. This repository has a paper that proves the conjecture for every
+  number of classes, shows that a higher weight of one class makes the mean sojourn time of every other class
+  longer, and has two programs that check this on examples. Zixuan He proved the conjecture independently in a
+  preprint of 24 December 2026. Not peer reviewed. The programs are under the
+  MIT License. The paper and the text are under the Creative Commons Attribution 4.0 International License
+  (CC BY 4.0).
+keywords:
+  - queueing theory
+  - discriminatory processor sharing
+  - relative priorities
+  - mean sojourn time
+  - monotonicity

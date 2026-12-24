@@ -1,0 +1,839 @@
+% Mean sojourn times in discriminatory processor sharing are monotone in the weights. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Mean sojourn times in discriminatory processor sharing are monotone in the weights}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{0.15in}
+\setlength{\evensidemargin}{0.15in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Weights in discriminatory processor sharing]{Mean sojourn times in discriminatory processor sharing are monotone in the weights}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{60K25, 60E15, 60J80, 68M20, 90B22}
+\keywords{discriminatory processor sharing, relative priorities, mean sojourn time, monotonicity, unimodal distribution, branching process}
+
+\begin{document}
+
+\begin{abstract}
+In the M/M/1 queue with discriminatory processor sharing, jobs of $K$ classes are served at the same time, each at a rate
+proportional to the weight $g_k$ of its class. We prove that a higher weight of one class makes the stationary mean sojourn
+time of every other class strictly longer and its own strictly shorter. Hence every mean holding cost with
+$c_1\mu_1\ge\dots\ge c_K\mu_K$ does not grow when the ratios $g_k/g_{k+1}$ grow. For the mean number of jobs this is a
+conjecture of B. Kim and J. Kim from 2006. Zixuan He proved it independently in a preprint of 24 December 2026, also for
+costs, under the condition that the products $\mu_kg_k$ do not grow with $k$. No such condition is needed here. The proof rests
+on a formula for the mean sojourn times in terms of $\exp(-x|L+U-U'|)$, where $U$ and $U'$ are geometric sums as in the
+Pollaczek-Khinchine formula and $L$ has a Laplace distribution, and on the unimodality of symmetric convolutions. The same
+proof works for the M/G/1 queue with relative priorities, where the next customer is chosen at random according to the
+weights. We also derive the formula by counting pairs of bits of work in a busy period. This extends it to all job size
+distributions with finite variance.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The queue and the question}
+
+One server works at speed $1$. Jobs of $K$ classes arrive in independent Poisson processes, those of class $k$ at rate
+$\lambda_k>0$. The \emph{size} of a job of class $k$, the amount of work that it brings, is exponentially distributed with mean
+$1/\mu_k$. Under \emph{discriminatory processor sharing} (DPS), introduced by Kleinrock \cite{Kl67}, every class $k$ has a weight
+$g_k>0$, and all jobs are served at the same time: if $N_1,\dots,N_K$ jobs of the classes are present, then every job of class
+$k$ is served at rate
+\begin{equation}\label{eq:rate}
+  \frac{g_k}{g_1N_1+\dots+g_KN_K}.
+\end{equation}
+A common factor of all weights does not matter. Equal weights give egalitarian processor sharing (PS). Let
+$\rho_k=\lambda_k/\mu_k$, and assume that $\rho=\rho_1+\dots+\rho_K<1$, so that the queue has a stationary state. Let $T_k$ be the
+mean \emph{sojourn time} of class $k$ in this state, that is, the mean time from the arrival of a job of class $k$ to its
+departure. By Little's law the mean number of jobs of class $k$ in the queue is $\E N_k=\lambda_kT_k$.
+
+Suppose that a job of class $k$ costs $c_k\ge0$ per unit of time in the queue. Among all disciplines that do not use the sizes,
+the mean cost $\sum_kc_k\E N_k$ is smallest under the $c\mu$ rule, the preemptive priority rule that always serves a job with the
+largest value of $c_k\mu_k$, see \cite{BVW}. DPS gives no strict priorities, but the cost should fall when the classes with large
+$c_k\mu_k$ get relatively larger weights.
+
+\begin{conjecture}\label{conj:main}
+Let $c_1\mu_1\ge c_2\mu_2\ge\dots\ge c_K\mu_K$ with $c_k\ge0$, and let $\alpha$ and $\beta$ be two weight vectors with
+\begin{equation}\label{eq:ratios}
+  \frac{\alpha_k}{\alpha_{k+1}}\ge\frac{\beta_k}{\beta_{k+1}}\qquad(k=1,\dots,K-1).
+\end{equation}
+Then the stationary mean cost $\sum_kc_k\E N_k$ under the weights $\alpha$ is at most as large as under the weights $\beta$.
+\end{conjecture}
+
+For $c_1=\dots=c_K=1$, that is, for the mean number of jobs in the queue, this is a conjecture of B. Kim and J. Kim
+\cite{KK06} from 2006. Verloop, Ayesta and Borst \cite[Conjecture 6.2]{VAB} conjectured much more in 2010: the inequality should
+hold, with costs as above, for the means $\E N_k(t)$ at every time $t\ge0$, also for general arrivals and a server of varying
+speed, and both for DPS and for generalized processor sharing (GPS), where the share of a class does not depend on the number of
+its jobs. This is false: B. Kim, J. Kim and J. Kim \cite{KKK} found counterexamples to the conjecture for all $t$. The stationary
+statement for DPS with Poisson arrivals and constant speed is a different and weaker one. It can be true for a queue in which the
+inequality fails at some time $t$, see Section~\ref{sec:cost}. B. Kim \cite{K22} stated it again as an open problem in 2022. We
+prove it here. Zixuan He \cite{He} proved the conjecture of B. Kim and J. Kim independently, in a preprint that was posted on
+24 December 2026.
+
+\subsection{What was known}
+
+Fayolle, Mitrani and Iasnogorodski \cite{FMI} showed that $T_1,\dots,T_K$ solve the linear equations
+\begin{equation}\label{eq:FMI}
+  T_k\Bigl(1-\sum_{j=1}^K\frac{\lambda_jg_j}{\mu_jg_j+\mu_kg_k}\Bigr)-\sum_{j=1}^K\frac{\lambda_jg_jT_j}{\mu_jg_j+\mu_kg_k}
+  =\frac1{\mu_k}\qquad(k=1,\dots,K).
+\end{equation}
+For two classes the solution is explicit, see \cite[(11)]{AAA}. One sees that $T_1$ falls and $T_2$ grows with $g_1$, and
+Conjecture~\ref{conj:main} for $K=2$ follows. In this case Verloop, Ayesta and Borst \cite[Proposition 6.1]{VAB} even compare the
+numbers of jobs at all times. For more classes, Avrachenkov, Ayesta, Brown and N\'u\~nez-Queija \cite{AABN}, under an additional
+condition, and B. Kim and J. Kim \cite{KK06} compared DPS with PS: if $\mu_1\ge\dots\ge\mu_K$ and $g_1\ge\dots\ge g_K$, then the
+mean number of jobs is at most as large as for equal weights. Osipova \cite{Os} proved Conjecture~\ref{conj:main} for
+$c_1=\dots=c_K=1$ and weights with $\alpha_1\ge\dots\ge\alpha_K$ and $\beta_1\ge\dots\ge\beta_K$ under the condition that
+$\mu_{k+1}/\mu_k\le1-\rho$ for all $k$. Verloop, Ayesta and N\'u\~nez-Queija \cite[Section 7.2]{VAN} proved the corresponding statement
+for the heavy traffic limit $\rho\to1$. Izagirre, Ayesta and Verloop \cite{IAV} have an approximation of the mean sojourn time of
+class $k$ that falls with $g_k$ and grows with the other weights. Doncel, Ayesta, Brun and Prabhu \cite[page 291]{DABP} say that
+the exact mean sojourn times are known to have this property and refer to the survey of Altman, Avrachenkov and Ayesta \cite{AAA}.
+There we have found it only for two classes, and we do not know an earlier proof for more classes.
+
+The preprint of Zixuan He \cite{He} treats Conjecture~\ref{conj:main} for any number of classes, under the additional condition
+$\mu_1g_1\ge\dots\ge\mu_Kg_K$ for both weight vectors $g=\alpha$ and $g=\beta$. It proves the inequality, and that it is strict if
+one of the ratios in \eqref{eq:ratios} grows and the numbers $c_k\mu_k$ are not all equal. This contains the conjecture of
+2006 in the form of \cite{Os}, in which $\mu_k$, $\alpha_k$ and $\beta_k$ do not grow with $k$. The proof is a different one: it
+follows the cost along a path from $\beta$ to $\alpha$ and uses the adjoint of the equations \eqref{eq:FMI}. We learned of the
+preprint only after our proof had been written down. More general here are Theorem~\ref{thm:cost}, which needs no condition on
+the products $\mu_kg_k$, Theorem~\ref{thm:weights} for every single class with the formula in Theorem~\ref{thm:formula}, the
+queue with relative priorities in Section~\ref{sec:relative}, and the general job sizes in Section~\ref{sec:clock}.
+
+\subsection{Results}
+
+\begin{theorem}\label{thm:weights}
+Let $K\ge2$, and let the weight $g_i$ of one class grow while all other weights stay fixed. Then $T_i$ falls strictly, and
+$T_l$ grows strictly for every class $l\ne i$.
+\end{theorem}
+
+\begin{theorem}\label{thm:cost}
+Conjecture~\ref{conj:main} is true. The two costs are equal if and only if $\alpha$ and $\beta$ are proportional or
+$c_1\mu_1=\dots=c_K\mu_K$.
+\end{theorem}
+
+\begin{corollary}\label{cor:two}
+Let $\alpha$ and $\beta$ be two weight vectors that are not proportional. For every class $l$ with the smallest ratio
+$\alpha_l/\beta_l$ the time $T_l$ is strictly longer under $\alpha$ than under $\beta$, and for every class $l$ with the
+largest ratio it is strictly shorter. In particular, the vector $(T_1,\dots,T_K)$ determines the weights up to a common
+factor.
+\end{corollary}
+
+Mitrani and Hine \cite[Section 4]{MH} studied which vectors $(T_1,\dots,T_K)$ can be reached with DPS. There the last
+statement is used as an obvious one, with the remark that a rigorous proof would need an analytical solution.
+
+The proofs rest on a formula for $T_l$. Let $x_k=\mu_kg_k$. Let $X$ be a random variable that is exponentially distributed with
+rate $x_k$ with probability $\rho_k/\rho$, for $k=1,\dots,K$, and let
+\begin{equation}\label{eq:U}
+  U=X_1+X_2+\dots+X_N,\qquad\PP(N=n)=(1-\rho)\rho^n\quad(n=0,1,2,\dots),
+\end{equation}
+where $X_1,X_2,\dots$ are independent copies of $X$ and $N$ is independent of them. This is the geometric sum of the
+Pollaczek-Khinchine formula: $U$ is distributed like the stationary waiting time in the first-come first-served M/G/1 queue in
+which jobs of class $k$ arrive at rate $\lambda_kg_k$ and have exponentially distributed sizes with mean $1/x_k$. Let $U'$ be a
+copy of $U$, and let $L_p$ have the Laplace density $\frac{x_p}2e^{-x_p|u|}$ on the real line. The variables $U$, $U'$ and $L_p$
+are independent.
+
+\begin{theorem}\label{thm:formula}
+For every class $l$
+\begin{align}
+  T_l&=\frac1{(1-\rho)\mu_l}\,\E e^{-x_lU}+\frac1{(1-\rho)^2}\sum_{p=1}^K\frac{\rho_p}{\mu_p}\,\E e^{-x_l|L_p+U-U'|}
+  \label{eq:first}\\
+  &=\frac1{(1-\rho)\mu_l}+\frac1{(1-\rho)^2}\sum_{p=1}^K\frac{\rho_p}{\mu_p}\Bigl(1-\frac{g_l}{g_p}\Bigr)
+  \E e^{-x_l|L_p+U-U'|}.\label{eq:second}
+\end{align}
+\end{theorem}
+
+The number $1/((1-\rho)\mu_l)$ is the mean sojourn time of class $l$ under PS. So \eqref{eq:second} shows how far $T_l$ is
+from its value for equal weights: classes with a larger weight than $g_l$ make $T_l$ longer, and classes with a smaller weight
+make it shorter. In \eqref{eq:first} all terms are positive, and this is the form that we use. The theorem is a new way to write a
+known closed form. Fayolle, Mitrani and Iasnogorodski \cite{FMI} expressed the mean sojourn time of a job of given size by the zeros
+of the function $R$ in \eqref{eq:R} below, see \cite[Theorem 5]{AAA}. The mean of their formula over the size is the expansion of
+\eqref{eq:first} into partial fractions. Its terms have different signs, and it is hard to see how they depend on the weights.
+
+The idea of the proof is this. When $g_i$ grows, the summands of $U$, $U'$ and $L_i$ that belong to class $i$ shrink, and nothing
+else changes in \eqref{eq:first}. So $U$ gets smaller, and the first term gets larger. For $|L_p+U-U'|$ this is less clear, because
+$U$ and $U'$ have opposite signs. Here it helps that the density of $U$ is decreasing. Then the density of $V=L_p+U-U'$ decreases on
+both sides of $0$, and for such a $V$ the mean of $e^{-x|V+w|}$ falls when $w\ge0$ grows.
+
+Section~\ref{sec:relative} treats the M/G/1 queue with relative priorities, whose mean waiting times solve the same equations with
+other right sides. Section~\ref{sec:clock} explains where the formula comes from. On a suitable clock the DPS queue is a branching
+process, and the sum in \eqref{eq:first} counts pairs of bits of work of the same busy period, sorted by their last common ancestor.
+This is a second proof of \eqref{eq:first}, and it works for all job sizes with finite variance (Theorem~\ref{thm:general}).
+
+\section{The equations and the conservation law}\label{sec:equations}
+
+Let
+\begin{equation}\label{eq:R}
+  R(s)=1-\sum_{k=1}^K\frac{\rho_kx_k}{x_k+s}.
+\end{equation}
+Since $\lambda_jg_j=\rho_j\mu_jg_j=\rho_jx_j$, the equations \eqref{eq:FMI} can be written as
+\begin{equation}\label{eq:system}
+  R(x_k)\,T_k=b_k+\sum_{j=1}^K\frac{\rho_jx_jT_j}{x_j+x_k}\qquad(k=1,\dots,K)
+\end{equation}
+with $x_k=\mu_kg_k$ and $b_k=1/\mu_k$. From here to the end of Section~\ref{sec:weights} we only use that the numbers $x_k$,
+$b_k$ and $\rho_k$ are positive and that $\rho=\rho_1+\dots+\rho_K<1$. In Section~\ref{sec:relative} we need other $x_k$ and
+$b_k$.
+
+\begin{lemma}\label{lem:system}
+The system \eqref{eq:system} has exactly one solution, and it satisfies
+\begin{equation}\label{eq:conservation}
+  \sum_{k=1}^K\rho_kT_k=B,\qquad B=\frac1{1-\rho}\sum_{k=1}^K\rho_kb_k .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $M$ be the matrix of the system. Its entry in row $k$ and column $j$ is $-\rho_jx_j/(x_j+x_k)$, and $R(x_k)$ is added to it
+if $k=j$. For every $j$
+\begin{equation}\label{eq:columns}
+  \sum_{k=1}^K\rho_kM_{kj}=\rho_j\Bigl(1-\sum_{k=1}^K\frac{\rho_kx_k}{x_k+x_j}-\sum_{k=1}^K\frac{\rho_kx_j}{x_k+x_j}\Bigr)
+  =\rho_j(1-\rho)>0 .
+\end{equation}
+The entries outside the diagonal are negative. So in every column of the matrix $(\rho_kM_{kj})$ the diagonal entry is larger
+than the sum of the absolute values of the others. Such a matrix is invertible, and so $M$ is invertible. If we multiply
+\eqref{eq:system} by $\rho_k$ and add over $k$, then by \eqref{eq:columns} we get $(1-\rho)\sum_j\rho_jT_j=\sum_k\rho_kb_k$.
+\end{proof}
+
+For DPS, $\rho_kT_k=\E N_k/\mu_k$ is the mean unfinished work of class $k$, because exponential variables have no memory. So
+\eqref{eq:conservation} is the well known conservation law for the total unfinished work, see \cite[(21)]{AAA}.
+
+\section{Symmetric unimodal laws}\label{sec:unimodal}
+
+\begin{lemma}\label{lem:U}
+For $\operatorname{Re}s\ge0$ we have $|R(s)|\ge1-\rho$ and
+\begin{equation}\label{eq:transform}
+  \frac1{R(s)}=\frac1{1-\rho}\,\E e^{-sU}.
+\end{equation}
+The law of $U$ consists of an atom of mass $1-\rho$ at $0$ and a positive, strictly decreasing density on $(0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+For $\operatorname{Re}s\ge0$ we have $|x_k/(x_k+s)|\le1$. So $1-R(s)=\rho\,\E e^{-sX}$ has absolute value at most $\rho<1$, and
+$1/R(s)=\sum_{n\ge0}(\rho\,\E e^{-sX})^n$. This is \eqref{eq:transform}.
+
+Some of the numbers $x_1,\dots,x_K$ can be equal. Let $y_1<\dots<y_m$ be the different values among them, and let $\sigma_i$ be
+the sum of all $\rho_k$ with $x_k=y_i$. Then
+\[
+  R(s)=1-\sum_{i=1}^m\frac{\sigma_iy_i}{y_i+s},\qquad R'(s)=\sum_{i=1}^m\frac{\sigma_iy_i}{(y_i+s)^2}.
+\]
+So $R$ is a quotient of two polynomials of degree $m$ and has at most $m$ zeros in the complex plane. On the real line $R$ grows
+between neighboring poles. It comes from $-\infty$ on the right side of every pole and goes to $+\infty$ on the left side of
+every pole. Hence it has a zero in each of the $m-1$ intervals $(-y_{i+1},-y_i)$, and since $R(0)=1-\rho>0$, it has one more in
+$(-y_1,0)$. So there are no other zeros, and these are simple. We call them $-r_1,\dots,-r_m$, where $r_j>0$. Since $R(s)\to1$
+for $|s|\to\infty$, the partial fractions of $1/R$ are
+\begin{equation}\label{eq:partial}
+  \frac1{R(s)}=1+\sum_{j=1}^m\frac{d_j}{s+r_j},\qquad d_j=\frac1{R'(-r_j)}>0 .
+\end{equation}
+The right side is the Laplace transform of the measure that consists of the mass $1$ at $0$ and the density
+$\sum_jd_je^{-r_ju}$ on $(0,\infty)$. By \eqref{eq:transform} the law of $U$ is $1-\rho$ times this measure.
+\end{proof}
+
+We call a law on the real line \emph{symmetric unimodal} if it is symmetric and consists of an atom at $0$, whose mass may be
+$0$, and a density that is a nonincreasing function of $|u|$. The next lemma is due to Wintner \cite{Wi}.
+
+\begin{lemma}\label{lem:wintner}
+The convolution of two symmetric unimodal laws is symmetric unimodal.
+\end{lemma}
+
+\begin{proof}
+A symmetric unimodal law is a mixture of the atom at $0$ and of uniform distributions on intervals $[-h,h]$. Indeed, if its
+density is $f(|u|)$, where we can take the nonincreasing function $f$ continuous from the right, then
+$f(|u|)=\int_{(0,\infty)}1_{\{|u|<h\}}\,d(-f)(h)$. Mixtures of symmetric unimodal laws are symmetric unimodal, and convolution
+with the atom changes nothing. So it is enough to look at the uniform distributions on $[-h,h]$ and $[-h',h']$. The density of their
+convolution at $u$ is $\frac1{4hh'}$ times the length of the intersection of $[u-h,u+h]$ and $[-h',h']$, and this is a
+nonincreasing function of $|u|$.
+\end{proof}
+
+\begin{lemma}\label{lem:V}
+The laws of $U-U'$ and of $L_p+U-U'$ are symmetric unimodal, for $p=1,\dots,K$. The density of $L_p+U-U'$ is a strictly
+decreasing function of $|u|$.
+\end{lemma}
+
+\begin{proof}
+Let $f$ be the density of $U$ on $(0,\infty)$. The law of $U-U'$ is symmetric. It has an atom of mass $(1-\rho)^2$ at $0$, and at
+$u>0$ it has the density $(1-\rho)f(u)+\int_0^\infty f(u+v)f(v)\,dv$, which decreases with $u$ by Lemma~\ref{lem:U}. The law of
+$L_p$ is symmetric unimodal, so by Lemma~\ref{lem:wintner} the law of $L_p+U-U'$ is symmetric unimodal as well. Its density has
+two parts. The atom of $U-U'$ contributes $(1-\rho)^2\frac{x_p}2e^{-x_p|u|}$, which is strictly decreasing in $|u|$. The rest is a
+multiple of the convolution of two symmetric unimodal laws and hence nonincreasing in $|u|$.
+\end{proof}
+
+\section{Proof of the formula}\label{sec:formula}
+
+For $x>0$ let
+\begin{equation}\label{eq:a}
+  a(x)=\frac1{(1-\rho)^2}\sum_{p=1}^K\rho_pb_p\,\E e^{-x|L_p+U-U'|},\qquad\Psi(t)=\sum_{p=1}^K\rho_pb_p\,\frac{x_p^2}{x_p^2+t^2} .
+\end{equation}
+
+\begin{lemma}\label{lem:identity}
+For every $x>0$
+\begin{gather}
+  a(x)=\frac1\pi\int_{-\infty}^\infty\frac x{x^2+t^2}\,\frac{\Psi(t)}{|R(it)|^2}\,dt ,\label{eq:integral}\\
+  \sum_{j=1}^K\frac{\rho_jx_j}{x_j+x}\Bigl(a(x_j)+\frac{b_j}{R(x_j)}\Bigr)=R(x)\,a(x).\label{eq:identity}
+\end{gather}
+\end{lemma}
+
+\begin{proof}
+For real $v$ we have $e^{-x|v|}=\frac1\pi\int_{-\infty}^\infty\frac x{x^2+t^2}e^{itv}\,dt$. The characteristic function of $L_p$ is
+$x_p^2/(x_p^2+t^2)$. By \eqref{eq:transform} we have $\E e^{itU}=(1-\rho)/R(-it)$, and $R(-it)$ is the complex conjugate of
+$R(it)$. So the characteristic function of $U-U'$ is $(1-\rho)^2/|R(it)|^2$. We put $v=L_p+U-U'$ and take expectations. This
+gives \eqref{eq:integral}.
+
+Now let $t$ be real. From $\frac1{(x_j+x)(x_j+it)}=\frac1{x-it}\bigl(\frac1{x_j+it}-\frac1{x_j+x}\bigr)$ and
+$\sum_j\rho_jx_j/(x_j+s)=1-R(s)$ we get
+\[
+  \sum_{j=1}^K\frac{\rho_jx_j}{x_j+x}\cdot\frac1{x_j+it}=\frac{R(x)-R(it)}{x-it}.
+\]
+We take real parts:
+\[
+  \sum_{j=1}^K\frac{\rho_jx_j}{x_j+x}\cdot\frac{x_j}{x_j^2+t^2}
+  =R(x)\,\frac x{x^2+t^2}-\operatorname{Re}\frac{R(it)}{x-it}.
+\]
+Then we multiply by $\frac1\pi\Psi(t)/|R(it)|^2$ and integrate over $t$. By \eqref{eq:integral} for $x_j$ and for $x$, and since
+$|R(it)|^2=R(it)R(-it)$, we obtain
+\begin{equation}\label{eq:almost}
+  \sum_{j=1}^K\frac{\rho_jx_j}{x_j+x}\,a(x_j)=R(x)\,a(x)-\operatorname{Re}\frac1\pi\int_{-\infty}^\infty h(-it)\,\Psi(t)\,dt,
+  \qquad h(s)=\frac1{(x+s)R(s)} .
+\end{equation}
+The function $h$ is rational. By Lemma~\ref{lem:U} it has no poles with $\operatorname{Re}s\ge0$, and $|s\,h(s)|$ is bounded for
+large $|s|$. Therefore the Poisson formula for the half plane $\operatorname{Re}s>0$ holds:
+\begin{equation}\label{eq:poisson}
+  \frac1\pi\int_{-\infty}^\infty\frac y{y^2+t^2}\,h(-it)\,dt=h(y)\qquad(y>0).
+\end{equation}
+It follows from the residue theorem: with $s=-it$ the left side is $\frac1{\pi i}$ times the integral of $y\,h(s)/(y^2-s^2)$ over the
+imaginary axis, from $-i\infty$ to $i\infty$, and the only pole on the right of the axis is $s=y$, with residue $-h(y)/2$. We apply
+\eqref{eq:poisson} with $y=x_p$ to every term of $\Psi$. So the last term in \eqref{eq:almost} without its sign is
+\[
+  \sum_{p=1}^K\rho_pb_px_p\,h(x_p)=\sum_{p=1}^K\frac{\rho_px_p}{x_p+x}\cdot\frac{b_p}{R(x_p)},
+\]
+and \eqref{eq:almost} becomes \eqref{eq:identity}.
+\end{proof}
+
+\begin{proposition}\label{prop:solution}
+The solution of \eqref{eq:system} is
+\begin{align}
+  T_l&=\frac{b_l}{1-\rho}\,\E e^{-x_lU}+\frac1{(1-\rho)^2}\sum_{p=1}^K\rho_pb_p\,\E e^{-x_l|L_p+U-U'|}\label{eq:solution}\\
+  &=\frac{b_l}{1-\rho}+\frac1{(1-\rho)^2}\sum_{p=1}^K\rho_p\Bigl(b_p-\frac{b_lx_l}{x_p}\Bigr)\E e^{-x_l|L_p+U-U'|}.\label{eq:solutiontwo}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:transform} the right side of \eqref{eq:solution} is $b_l/R(x_l)+a(x_l)$. We call this number $\widehat T_l$. For
+$x=x_k$ the identity \eqref{eq:identity} says that
+\[
+  \sum_{j=1}^K\frac{\rho_jx_j\widehat T_j}{x_j+x_k}=R(x_k)\,a(x_k)=R(x_k)\,\widehat T_k-b_k\qquad(k=1,\dots,K).
+\]
+So $\widehat T_1,\dots,\widehat T_K$ solve the system \eqref{eq:system}, which has only one solution by Lemma~\ref{lem:system}.
+This proves \eqref{eq:solution}.
+
+For the right sides $b_k=1/x_k$ the solution of \eqref{eq:system} is $T_k=1/((1-\rho)x_k)$, because
+$1-\rho+\sum_j\rho_jx_k/(x_j+x_k)=1-\sum_j\rho_jx_j/(x_j+x_k)=R(x_k)$. So \eqref{eq:solution} for these right sides is
+\[
+  \frac1{(1-\rho)x_l}=\frac1{(1-\rho)x_l}\,\E e^{-x_lU}+\frac1{(1-\rho)^2}\sum_{p=1}^K\frac{\rho_p}{x_p}\,\E e^{-x_l|L_p+U-U'|}.
+\]
+We multiply this by $b_lx_l$ and subtract it from \eqref{eq:solution} for the original right sides. This is \eqref{eq:solutiontwo}.
+\end{proof}
+
+For $x_k=\mu_kg_k$ and $b_k=1/\mu_k$ this is Theorem~\ref{thm:formula}, because then $b_lx_l/x_p=g_l/(\mu_pg_p)$.
+
+\section{The weight of one class grows}\label{sec:weights}
+
+\begin{lemma}\label{lem:sign}
+Let $V$ have a symmetric unimodal law with the density $v(|u|)$ outside $0$. Let $\varphi$ be an even Lipschitz continuous
+function on the real line that is continuously differentiable on $(0,\infty)$ with $\varphi'\le0$ there, and put
+$\varphi'(0)=0$. Then $\E\varphi'(V+w)\le0$ for every $w\ge0$. If $w>0$, $\varphi'<0$ on $(0,\infty)$, and $v$ is strictly
+decreasing, then $\E\varphi'(V+w)<0$.
+\end{lemma}
+
+\begin{proof}
+Let $e$ be the mass of the atom of $V$ at $0$. Since $\varphi'$ is odd,
+\[
+  \E\varphi'(V+w)=e\,\varphi'(w)+\int_{-\infty}^\infty\varphi'(u)\,v(|u-w|)\,du
+  =e\,\varphi'(w)+\int_0^\infty\varphi'(u)\bigl(v(|u-w|)-v(u+w)\bigr)\,du .
+\]
+For $u>0$ we have $\varphi'(u)\le0$ and $|u-w|\le u+w$, so $v(|u-w|)\ge v(u+w)$. If $w>0$, then $|u-w|<u+w$.
+\end{proof}
+
+So $\E\varphi(V+w)$ does not grow with $w\ge0$. This is the one-dimensional case of an inequality of Anderson \cite{An}.
+
+\begin{proposition}\label{prop:monotone}
+Let $K\ge2$, and let $T_1,\dots,T_K$ be the solution of \eqref{eq:system}. If one of the numbers $x_i$ grows while all other $x_k$
+and all $b_k$ and $\rho_k$ stay fixed, then $T_i$ falls strictly, and $T_l$ grows strictly for every $l\ne i$.
+\end{proposition}
+
+\begin{proof}
+Let $l\ne i$. The first term of \eqref{eq:solution} is $b_l/R(x_l)$ by \eqref{eq:transform}, and
+$R(x_l)=1-\sum_k\rho_kx_k/(x_k+x_l)$ falls strictly when $x_i$ grows. So the first term grows strictly. Now let
+$\varphi(u)=e^{-x_l|u|}$. We show that the derivative of $\E\varphi(L_p+U-U')$ with respect to $x_i$ is positive for every $p$.
+
+\medskip
+\emph{Differentiation.} We construct the variables for all values of $x_i$ at once. Let $c_n=k$ with probability $\rho_k/\rho$,
+let $e_n$ be exponentially distributed with mean $1$, and put $X_n=e_n/x_{c_n}$. In the same way let $U'$ be the sum of
+$e'_n/x_{c'_n}$ for $n\le N'$. Let $L_p=Y_p/x_p$, where $Y_p$ has the density $\frac12e^{-|y|}$. All the variables $N$, $c_n$,
+$e_n$, $N'$, $c'_n$, $e'_n$ and $Y_p$ are independent. Let
+\[
+  Z=L_p+U-U',\qquad A=\sum_{n\le N,\,c_n=i}e_n,\qquad A'=\sum_{n\le N',\,c'_n=i}e'_n .
+\]
+The derivative of $Z$ with respect to $x_i$ is $-x_i^{-2}(A-A'+[p=i]\,Y_i)$, where $[p=i]$ is $1$ for $p=i$ and $0$ otherwise.
+The function $\varphi$ is Lipschitz continuous and has a derivative except at $0$. For every value of $x_i$ we have $Z\ne0$ almost
+surely, because $L_p$ has a density. The variables $A$, $A'$ and $|Y_i|$ have finite means. So we can differentiate under the
+expectation, by dominated convergence:
+\begin{equation}\label{eq:derivative}
+  \frac d{dx_i}\,\E\varphi(Z)=-\frac1{x_i^2}\,\E\bigl[(A-A'+[p=i]\,Y_i)\,\varphi'(Z)\bigr].
+\end{equation}
+
+\medskip
+\emph{The terms with $A$ and $A'$.} If we exchange $U$ with $U'$ and $A$ with $A'$, and replace $Y_p$ by $-Y_p$, then the joint law
+stays the same and $Z$ becomes $-Z$. Since $\varphi'$ is odd, we get $\E[A'\varphi'(Z)]=-\E[A\varphi'(Z)]$. So it is enough to look at
+$\E[A\varphi'(Z)]$, the sum over $n\ge1$ of the means of $e_n\varphi'(Z)$ on the events $N\ge n$, $c_n=i$. We have
+$\PP(N\ge n)=\rho^n$. Given that $N\ge n$, the variables $X_1,\dots,X_n$ are independent copies of $X$, the difference $N-n$ has the
+same law as $N$, and so $X_{n+1}+\dots+X_N$ is distributed like $U$ and is independent of $X_1,\dots,X_n$. Moreover, $c_n=i$ has
+probability $\rho_i/\rho$. Let $U_1$ and $U_2$ be distributed like $U$, let $e$ be exponentially distributed with mean $1$, and let
+these be independent of each other and of $L_p$, $U'$ and the $X_n$. Then
+\begin{align}
+  \E[A\varphi'(Z)]&=\sum_{n=1}^\infty\rho^n\,\frac{\rho_i}\rho\,\E\Bigl[e\,\varphi'\Bigl(X_1+\dots+X_{n-1}+\frac e{x_i}+U_2+L_p-U'\Bigr)\Bigr]
+  \notag\\
+  &=\frac{\rho_i}{1-\rho}\,\E\Bigl[e\,\varphi'\Bigl(U_1+\frac e{x_i}+U_2+L_p-U'\Bigr)\Bigr],\label{eq:split}
+\end{align}
+because $(1-\rho)\rho^{n-1}=\PP(N=n-1)$. By Lemma~\ref{lem:V} the variable $V=L_p+U_2-U'$ has a symmetric unimodal law with a strictly
+decreasing density. So Lemma~\ref{lem:sign}, with $w=U_1+e/x_i>0$ for given values of $U_1$ and $e$, shows that
+$\E[A\varphi'(Z)]<0$.
+
+\medskip
+\emph{The term with $Y_i$.} Let $p=i$. The sign of $Y_i$ is independent of $|Y_i|$, the function $\varphi'$ is odd, and the law of
+$U-U'$ is symmetric. Hence
+\[
+  \E[Y_i\varphi'(Z)]=\E\Bigl[|Y_i|\,\varphi'\Bigl(\frac{|Y_i|}{x_i}+U-U'\Bigr)\Bigr]\le0
+\]
+by Lemma~\ref{lem:sign} with $V=U-U'$ and $w=|Y_i|/x_i$.
+
+\medskip
+So the derivative \eqref{eq:derivative} is $-x_i^{-2}\bigl(2\E[A\varphi'(Z)]+[p=i]\,\E[Y_i\varphi'(Z)]\bigr)>0$ for every $p$ and
+every $x_i>0$. We have shown that $T_l$ grows strictly with $x_i$ for every $l\ne i$.
+
+The system \eqref{eq:system} does not change if all $x_k$ are multiplied by the same number. So to multiply $x_i$ by a number
+$t>1$ is the same as to divide all other $x_k$ by $t$, one after the other. By what we have shown, each of these steps makes $T_i$
+strictly smaller.
+\end{proof}
+
+For $x_k=\mu_kg_k$ and $b_k=1/\mu_k$ this is Theorem~\ref{thm:weights}.
+
+\begin{proof}[Proof of Corollary~\ref{cor:two}]
+Let $q$ be the smallest of the ratios $\alpha_k/\beta_k$. We divide $\alpha$ by $q$, which changes nothing in the queue. Then
+$\alpha_k\ge\beta_k$ for all $k$, with equality exactly for the classes with the smallest ratio, and there is at least one other
+class. We get from $\beta$ to $\alpha$ by raising the weights of these other classes, one after the other. By
+Theorem~\ref{thm:weights} each step makes $T_l$ strictly longer for the classes $l$ with the smallest ratio. If we exchange
+$\alpha$ and $\beta$, we get the statement about the largest ratio.
+\end{proof}
+
+\section{The mean cost}\label{sec:cost}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cost}]
+Let $\kappa_k=c_k\mu_k$ and $B_k=\rho_kT_k=\E N_k/\mu_k$. By \eqref{eq:conservation} the sum $B=B_1+\dots+B_K$ does not depend on
+the weights. Let $S_k=B_1+\dots+B_k$. Then
+\begin{equation}\label{eq:abel}
+  \sum_{k=1}^Kc_k\E N_k=\sum_{k=1}^K\kappa_kB_k=\kappa_KB+\sum_{k=1}^{K-1}(\kappa_k-\kappa_{k+1})\,S_k ,
+\end{equation}
+and all differences $\kappa_k-\kappa_{k+1}$ are nonnegative. So we have to see what happens to $S_1,\dots,S_{K-1}$ when
+$\beta$ is replaced by $\alpha$. By \eqref{eq:ratios} the numbers $t_i=(\alpha_i\beta_{i+1})/(\alpha_{i+1}\beta_i)$ are at least $1$
+for $i=1,\dots,K-1$. We start with $\beta$ and do $K-1$ steps. In step $i$ we multiply the weights of the classes $1,\dots,i$ by
+$t_i$. In the end the ratios of consecutive weights are those of $\alpha$, so we have reached a multiple of $\alpha$. A step with
+$t_i=1$ changes nothing. Consider a step with $t_i>1$, and let $1\le k\le K-1$.
+
+If $k\le i$, we can as well divide the weights of the classes $i+1,\dots,K$ by $t_i$, one after the other. None of these classes is
+among $1,\dots,k$. So by Theorem~\ref{thm:weights} each of $B_1,\dots,B_k$ gets strictly smaller, and $S_k$ falls strictly.
+
+If $k>i$, we multiply the weights of the classes $1,\dots,i$ by $t_i$, one after the other. None of them is among $k+1,\dots,K$. So
+each of $B_{k+1},\dots,B_K$ gets strictly larger, and $S_k=B-(B_{k+1}+\dots+B_K)$ falls strictly.
+
+This proves the conjecture. If $\alpha$ and $\beta$ are not proportional, then $t_i>1$ for some $i$, and all of
+$S_1,\dots,S_{K-1}$ are strictly smaller for $\alpha$ than for $\beta$. By \eqref{eq:abel} the two costs can then be equal only if
+$\kappa_1=\dots=\kappa_K$. In this case the cost is $\kappa_KB$ for all weights.
+\end{proof}
+
+\subsection*{Strict priorities as a limit}
+
+Let the ratios $g_k/g_{k+1}$ tend to infinity for all $k<K$. By \eqref{eq:conservation} the numbers $T_k$ stay bounded. In
+\eqref{eq:system} the quotient $x_j/(x_j+x_k)$ tends to $1$ for $j<k$ and to $0$ for $j>k$, and it is $\frac12$ for $j=k$. So
+$T_1,\dots,T_K$ tend to the solution of
+\begin{equation}\label{eq:priority}
+  (1-\rho_1-\dots-\rho_k)\,T_k=\frac1{\mu_k}+\sum_{j<k}\rho_jT_j\qquad(k=1,\dots,K).
+\end{equation}
+These are the mean sojourn times under preemptive priorities in the order $1,2,\dots,K$. By Theorem~\ref{thm:cost} the cost does not
+grow on the way, so under every weight vector it is at least the cost of the $c\mu$ rule. For a single weight one finds in the same
+way: if $g_i\to\infty$, then $T_i$ falls to $1/(\mu_i(1-\rho_i))$, the value for class $i$ alone, and if $g_i\to0$, it grows to
+$(1/\mu_i+B)/(1-\rho+\rho_i)$, the value for the lowest priority.
+
+\subsection*{Two examples}
+
+Table~\ref{tab:example} shows exact solutions of \eqref{eq:FMI} for $K=3$, rounded to three decimals. The rates and loads are taken
+from \cite[Example 6.3]{VAB}. In the first part only $g_1$ grows, as in Theorem~\ref{thm:weights}. In the second part $g_1/g_2$ and
+$g_2/g_3$ grow, as in Theorem~\ref{thm:cost}, down to the limit \eqref{eq:priority}. The last two rows show that the mean number of
+jobs is not monotone in the weight of the class in the middle: from $4:2:1$ over $4:16:1$ to $4:100:1$ it first falls and then
+grows. There $g_1/g_2$ falls while $g_2/g_3$ grows, and Conjecture~\ref{conj:main} says nothing.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+$g_1:g_2:g_3$ & $T_1$ & $T_2$ & $T_3$ & $\E(N_1+N_2+N_3)$\\
+\midrule
+$1:1:1$ & 5.000 & 10.000 & 20.000 & 9.000\\
+$4:1:1$ & 1.938 & 11.130 & 21.932 & 7.792\\
+$16:1:1$ & 1.032 & 11.482 & 22.487 & 7.437\\
+\midrule
+$4:2:1$ & 2.251 & 7.620 & 25.130 & 7.406\\
+$25:5:1$ & 1.086 & 5.198 & 28.716 & 6.518\\
+$100:10:1$ & 0.850 & 4.177 & 29.973 & 6.259\\
+priorities & 0.714 & 3.036 & 31.250 & 6.027\\
+\midrule
+$4:16:1$ & 3.214 & 2.684 & 29.102 & 7.099\\
+$4:100:1$ & 3.673 & 1.665 & 29.662 & 7.152\\
+\bottomrule
+\end{tabular}
+\caption{Mean sojourn times and mean number of jobs for $\mu=(2,1,\frac12)$ and $\rho_1=\rho_2=\rho_3=0.3$.}
+\label{tab:example}
+\end{table}
+
+The second example shows that the inequality of Conjecture~\ref{conj:main} can fail at a finite time although it holds in the
+stationary state. Let $\lambda=(0.01,0.01,0.02)$ and $\mu=(1.02,1.01,0.1)$, and let $3$ jobs of class $1$ and $6$ jobs of class
+$2$ be present at time $0$. The mean number of jobs at time $13$ is about $0.4855$ for the weights $(2,1,1)$ and about $0.4864$ for
+$(200,1,1)$. In the stationary state it is about $0.2805$ for $(2,1,1)$ and about $0.2793$ for $(200,1,1)$.
+
+\subsection*{Hyperexponential sizes}
+
+Theorem~\ref{thm:weights} also holds if the size of a job of class $k$ is exponentially distributed with rate $\mu_{km}$ with
+probability $q_{km}$, for finitely many $m$. We split class $k$ into subclasses with the arrival rates $\lambda_kq_{km}$, the rates
+$\mu_{km}$ and the same weight $g_k$. To raise $g_i$ means to raise the weights of all subclasses of class $i$, one after the other,
+and each step makes the mean sojourn times of the subclasses of all other classes strictly longer. That $T_i$ falls follows as before.
+Theorem~\ref{thm:cost} has no such extension: for two classes, one of them with hyperexponential sizes, the mean number of jobs need not
+be monotone in $g_1/g_2$, see \cite[Section 7.2]{VAN}.
+
+\section{Queues with relative priorities}\label{sec:relative}
+
+Now the customers are served one after the other, without interruptions. Customers of class $k$ arrive at rate $\lambda_k$, and their
+service times are distributed like a random variable $S_k>0$ with $\E S_k^2<\infty$. Let $\rho_k=\lambda_k\E S_k$ and
+$\rho=\rho_1+\dots+\rho_K<1$. Then the mean waiting times are finite. If $n_1,\dots,n_K$ customers of the classes are waiting when a
+service ends, the next one is chosen at random, a given customer of class $k$ with probability $g_k/(g_1n_1+\dots+g_Kn_K)$. Haviv and van der Wal
+\cite{HW97,HW07} introduced these \emph{relative priorities}. The discipline is also called discriminatory random order of service
+\cite{KKK11}. Let $W_k$ be the stationary mean waiting time of class $k$, without the service. By \cite{HW07}, see also
+\cite[(5)]{GHV},
+\begin{equation}\label{eq:relative}
+  W_k=W_0+\sum_{j=1}^K\rho_jW_j\,\frac{g_j}{g_j+g_k}+W_k\sum_{j=1}^K\rho_j\,\frac{g_j}{g_j+g_k},\qquad
+  W_0=\frac12\sum_{j=1}^K\lambda_j\E S_j^2 .
+\end{equation}
+Here is the reason. The remaining service time of the customer in service that an arriving customer finds has the mean $W_0$, where
+an idle server counts as $0$. If two customers of the classes $j$ and $k$ wait at the same time, then, given the past, the one of
+class $j$ is served first with probability $g_j/(g_j+g_k)$. A customer of class $k$ finds on average $\lambda_jW_j$ waiting
+customers of class $j$, and on average $\lambda_jW_k$ more of them arrive while this customer waits. Each of them that is served
+first adds a service time with mean $\E S_j$.
+
+The equations \eqref{eq:relative} are the system \eqref{eq:system} with $x_k=g_k$ and $b_k=W_0$ for all $k$. In the next theorem $U$,
+$U'$ and $L_p$ are the variables that belong to $x_k=g_k$.
+
+\begin{theorem}\label{thm:relative}
+\textup{(a)} Let $K\ge2$. If $g_i$ grows while all other weights stay fixed, then $W_i$ falls strictly, and $W_l$ grows strictly for
+every $l\ne i$.
+
+\textup{(b)} Let $c_1/\E S_1\ge\dots\ge c_K/\E S_K$ with $c_k\ge0$, and let the weight vectors $\alpha$ and $\beta$ satisfy
+\eqref{eq:ratios}. Then the mean cost $\sum_kc_k\lambda_kW_k$ of the waiting customers under $\alpha$ is at most as large as under
+$\beta$.
+
+\textup{(c)} For every class $l$
+\[
+  W_l=\frac{W_0}{1-\rho}\Bigl(1+\frac1{1-\rho}\sum_{p=1}^K\rho_p\Bigl(1-\frac{g_l}{g_p}\Bigr)\E e^{-g_l|L_p+U-U'|}\Bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Part (a) is Proposition~\ref{prop:monotone}, and (c) is \eqref{eq:solutiontwo}. For (b) let $\kappa_k=c_k/\E S_k$ and
+$B_k=\rho_kW_k$. Then $c_k\lambda_kW_k=\kappa_kB_k$, and we can repeat the proof of Theorem~\ref{thm:cost} with (a) instead of
+Theorem~\ref{thm:weights}.
+\end{proof}
+
+Here $W_0/(1-\rho)$ is the mean waiting time for equal weights. For two classes the equations \eqref{eq:relative} have an explicit
+solution \cite{HW07}. Izagirre, Verloop and Ayesta \cite[Section 6.1]{IVA} proved (b) in the heavy traffic limit $\rho\to1$. For
+$c_1=\dots=c_K=1$ they proved it for two classes at every load, and they observed it in numerical examples with three and four
+classes. We do not know an earlier proof for more than two classes.
+
+\section{Where the formula comes from}\label{sec:clock}
+
+The variables $U$ and $L_p$ have a meaning in the DPS queue. It leads to a second proof of \eqref{eq:first}, which does not use
+\eqref{eq:FMI} and works for all job sizes. So let the size of a job of class $k$ now be distributed like a random variable
+$S_k>0$ with $\E S_k^2<\infty$, let $\rho_k=\lambda_k\E S_k$ and $\rho=\rho_1+\dots+\rho_K<1$, and let $T_l(y)$ be the mean
+sojourn time of a job of class $l$ with size $y$ that arrives in the stationary state.
+
+\emph{The clock.} During a busy period we use a clock that runs at speed $1/H$, where $H$ is the sum of the weights of all jobs
+that are present. By \eqref{eq:rate} a job of class $k$ gets the amount $g_k$ of service per unit of clock time. So if it has the
+size $S$, it stays for exactly $S/g_k$ units of clock time, whatever the other jobs do. This change of time is well known for
+processor sharing, see \cite{Gr}. A \emph{bit of work} is a job together with a number $a$ between $0$ and its size, and it is
+done when the job has received the amount $a$ of service. Bits are measured by $da$. Since the server works at speed $1$, an
+integral over the time of a busy period is an integral over the bits of work that are done in it.
+
+\emph{The family tree.} When a job arrives at a busy server, we choose its parent among the jobs that are present, each with a
+probability equal to its share of the server. Then the children of class $j$ of a job of size $S$ arrive at the points of a
+Poisson process of rate $\lambda_j$ on the bits $[0,S]$ of this job, independently for all jobs and classes. So a busy period is
+a branching process that begins with one job. Figure~\ref{fig:tree} shows an example.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.3cm,y=0.75cm]
+\draw[fill=black!10] (0,0) rectangle (5.6,0.45);
+\draw[fill=black!10] (1.1,0.95) rectangle (3.3,1.65);
+\draw[fill=black!10] (3.9,0.95) rectangle (7.3,1.25);
+\draw[fill=black!10] (5.0,1.75) rectangle (6.4,2.4);
+\draw[dashed] (1.1,0.45) -- (1.1,0.95);
+\draw[dashed] (3.9,0.45) -- (3.9,0.95);
+\draw[dashed] (5.0,1.25) -- (5.0,1.75);
+\draw[thick] (1.1,0) -- (1.1,0.45);
+\draw[thick] (3.9,0) -- (3.9,0.45);
+\draw[thick] (2.4,0.95) -- (2.4,1.65);
+\draw[thick] (5.9,1.75) -- (5.9,2.4);
+\node[below] at (1.1,0) {$a$};
+\node[below] at (3.9,0) {$a'$};
+\node[right] at (2.4,1.3) {$w$};
+\node[right] at (5.9,2.07) {$w'$};
+\draw[<->] (1.1,1.9) -- (2.4,1.9);
+\node[above] at (1.75,1.9) {$U$};
+\draw[<->] (3.9,2.65) -- (5.9,2.65);
+\node[above] at (4.9,2.65) {$U'$};
+\draw[<->] (1.1,-0.7) -- (3.9,-0.7);
+\node[below] at (2.5,-0.7) {$|L_p|$};
+\draw[->] (-0.3,-1.5) -- (7.9,-1.5);
+\node[right] at (7.9,-1.5) {clock};
+\end{tikzpicture}
+\caption{Four jobs of a busy period. The width of a job is its size divided by its weight, the height is its weight, and the
+area is its size. Dashed lines lead to the children. The lowest job is the last common ancestor of the jobs with the bits $w$
+and $w'$.}
+\label{fig:tree}
+\end{figure}
+
+\emph{The meaning of $U$.} Let $dw$ be a small set of bits of some job. On average $\lambda_j\,dw$ children of class $j$ arrive
+at $dw$. With a delay between $u$ and $u+du$ on the clock such a child gets the service $g_j\,du$ if $S_j>g_ju$, and nothing
+otherwise. So the mean work on the children of $dw$ with this delay is $\rho\,\PP(X\in du)\,dw$, if $X$ now has the density
+\begin{equation}\label{eq:X}
+  \frac1\rho\sum_{j=1}^K\lambda_jg_j\,\PP(S_j>g_ju)\qquad(u>0).
+\end{equation}
+For exponential sizes this is the variable $X$ of Section 1. By induction the $n$th generation of descendants contributes
+$\rho^n\,\PP(X_1+\dots+X_n\in du)\,dw$, where $dw$ itself is the case $n=0$. We sum over $n$ and use \eqref{eq:U}: the mean work
+on $dw$ and its descendants with a delay in $J\subset[0,\infty)$ is
+\begin{equation}\label{eq:progeny}
+  \frac1{1-\rho}\,\PP(U\in J)\,dw .
+\end{equation}
+
+\emph{The sojourn time.} A job of class $l$ and size $y$ arrives in the stationary state. It stays for $v=y/g_l$ units of clock
+time, and its sojourn time is the work that the server does meanwhile. By \eqref{eq:progeny} the work on the job itself and on
+its descendants has the mean
+\[
+  \int_0^y\frac1{1-\rho}\,\PP\Bigl(U\le v-\frac a{g_l}\Bigr)\,da=\frac{g_l}{1-\rho}\,\E(v-U)^+,\qquad z^+=\max(z,0).
+\]
+The rest is work on the jobs that are present at the arrival and on their descendants. For any state of the queue let $\Phi$ be the
+mean work of this kind in the next $v$ units of clock time. On the clock the new job has no influence on it, and Poisson arrivals
+see the stationary state. So the mean of the rest is the stationary mean of $\Phi$. This is the mean integral of $\Phi$ over a
+cycle, a busy period and the idle period after it, divided by the mean length $\E C$ of a cycle. We replace the integral over the
+time of the busy period by the integral over its bits $w$. So the mean of the rest is $1/\E C$ times the mean measure of all pairs
+$(w,w')$ of bits of the same busy period for which $w'$ is done at most $v$ units of clock time after $w$. By symmetry it is
+$1/(2\,\E C)$ times the mean measure of all pairs whose clock times differ by at most $v$.
+
+\emph{The meaning of $L_p$.} Take a pair $(w,w')$, and let $b$ be the last common ancestor of the two jobs, where every job is an
+ancestor of itself. Let $b$ have class $p$ and size $S$. Then $w$ is a bit $a$ of $b$ or descends from it, and $w'$ belongs in the
+same way to a bit $a'$. We can neglect the case $a=a'$: it occurs only if $w$ or $w'$ is the bit $a$ itself or if two children
+arrive at the same bit, because no child of $b$ is a common ancestor. The descendants of disjoint sets of bits of $b$ are
+independent, and they do not depend on what happened before $b$ arrived. So by \eqref{eq:progeny} the mean measure of the pairs
+with the last common ancestor $b$ whose clock times differ by at most $v$ is, for given $S$,
+\[
+  \int_0^S\!\!\int_0^S\frac1{(1-\rho)^2}\,\PP\Bigl(\Bigl|\frac{a-a'}{g_p}+U-U'\Bigr|\le v\Bigr)\,da\,da' .
+\]
+Here $a-a'$ lies between $u$ and $u+du$ on a set of measure $(S-|u|)^+du$. On average $\lambda_p\E C$ jobs of class $p$ arrive in
+a cycle. So we have proved \eqref{eq:general}.
+
+\begin{theorem}\label{thm:general}
+Let $U$ and $U'$ be independent and defined by \eqref{eq:U} and \eqref{eq:X}, and let $L_p=\Lambda_p/g_p$ be independent of them, where
+$\Lambda_p$ has the density $\E(S_p-|u|)^+/\E S_p^2$ on the real line. Then for every class $l$ and every $y>0$
+\begin{align}
+  T_l(y)&=\frac{g_l}{1-\rho}\,\E\Bigl(\frac y{g_l}-U\Bigr)^++\frac1{(1-\rho)^2}\sum_{p=1}^K\frac{\lambda_p\E S_p^2}2\,
+  \PP\Bigl(|L_p+U-U'|\le\frac y{g_l}\Bigr)\label{eq:general}\\
+  &=\frac y{1-\rho}+\frac1{(1-\rho)^2}\sum_{p=1}^K\frac{\lambda_p\E S_p^2}2\Bigl(1-\frac{g_l}{g_p}\Bigr)
+  \PP\Bigl(|L_p+U-U'|\le\frac y{g_l}\Bigr).\label{eq:generaltwo}
+\end{align}
+\end{theorem}
+
+The second formula follows from the first one as in the proof of Proposition~\ref{prop:solution}. We compare with the PS queue in
+which jobs of class $k$ arrive at rate $\lambda_kg_k$, have sizes distributed like $S_k/g_k$, and have the weight $1$. It has the
+same $\rho_k$, $U$, $U'$ and $L_p$, and the mean sojourn time of a job of size $v=y/g_l$ is $v/(1-\rho)$ for all distributions of
+the sizes \cite{SNO}. We multiply \eqref{eq:general} for this queue by $g_l$ and subtract it from \eqref{eq:general} for the
+original one.
+
+For exponential sizes $\Lambda_p$ has the density $\frac{\mu_p}2e^{-\mu_p|u|}$. So $L_p$ is the variable of Section 1, and
+\eqref{eq:first} is the mean of \eqref{eq:general} over the size $y=S_l$. Fayolle, Mitrani and Iasnogorodski \cite{FMI} described
+$T_l(y)$ by integro-differential equations. According to \cite[Section 2]{IAV} a solution in closed form was known only for
+exponential sizes, and we have not found Theorem~\ref{thm:general} in the literature. If $y\to\infty$, the probabilities tend to
+$1$, and \eqref{eq:generaltwo} gives a theorem of Avrachenkov, Ayesta, Brown and N\'u\~nez-Queija \cite[Theorem 3]{AABN}: the
+difference $T_l(y)-y/(1-\rho)$ tends to $\frac1{2(1-\rho)^2}\sum_p\lambda_p(1-g_l/g_p)\E S_p^2$.
+
+\section{Programs}\label{sec:programs}
+
+Two programs in Python accompany this paper as ancillary files. They need no other packages and run for less than a minute each.
+The program \file{verify.py} solves \eqref{eq:FMI} and \eqref{eq:relative} without rounding for $600$ random queues with $2$ to $6$
+classes and checks Theorems~\ref{thm:weights}, \ref{thm:cost} and~\ref{thm:relative} and Corollary~\ref{cor:two} on the results. It
+compares Proposition~\ref{prop:solution} with exact solutions, and it recomputes Table~\ref{tab:example}, whose exact values are in
+\file{example.json}. The program \file{second\_check.py} shares no code with the first one and does not use the equations. It
+computes the behavior of a few queues of each kind from their transition rates and compares it with
+Proposition~\ref{prop:solution}, with Theorem~\ref{thm:general} and with the second example in Section~\ref{sec:cost}. It also
+compares Theorem~\ref{thm:general} with \cite[Theorem 5]{AAA}. Further programs, written separately and not included, tested
+Theorems~\ref{thm:weights} and~\ref{thm:cost} on $77812$ queues and Proposition~\ref{prop:monotone} with arbitrary right sides on
+$28766$ pairs of vectors $(x_1,\dots,x_K)$, without rounding, and found no exception. No computation is used in the proofs.
+
+\section{Open questions}\label{sec:questions}
+
+\emph{Other job sizes.} Does Theorem~\ref{thm:weights} hold for all distributions of the sizes? With \eqref{eq:general} instead of
+\eqref{eq:solution} the argument of Section~\ref{sec:weights} works, even for every fixed size $y$, whenever the density of $U$ is
+decreasing. By a theorem of Shanthikumar \cite{Sh} this is so if the sizes of all classes have decreasing failure rates. For
+constant sizes the density is not decreasing. We do not know the answer even for two classes. In a numerical test with $66000$
+random queues with two or three classes, in which the sizes were sums of at most $40$ independent exponential variables with equal
+means, we found no exception for the mean sojourn times of the classes.
+
+\emph{Generalized processor sharing.} Is the stationary form of the conjecture of Verloop, Ayesta and Borst true for GPS? There we
+know neither linear equations for the $T_k$ nor a branching process as in Section~\ref{sec:clock}.
+
+\emph{Higher moments.} For two classes the number of jobs of class $1$ is stochastically decreasing in $g_1$
+\cite[Proposition 6.1]{VAB}. Is the stationary number $N_l$ for more classes stochastically monotone in every weight? The second
+moments solve linear equations \cite{RS96,KK04}, but we do not know a formula in which one can follow the weights as in
+\eqref{eq:first}.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AAA}
+E. Altman, K. Avrachenkov, and U. Ayesta, A survey on discriminatory processor sharing, \emph{Queueing Syst.} \textbf{53} (2006),
+53-63. \href{https://doi.org/10.1007/s11134-006-7586-8}{doi:10.1007/s11134-006-7586-8}.
+
+\bibitem{An}
+T. W. Anderson, The integral of a symmetric unimodal function over a symmetric convex set and some probability inequalities,
+\emph{Proc. Amer. Math. Soc.} \textbf{6} (1955), 170-176.
+\href{https://doi.org/10.1090/S0002-9939-1955-0069229-1}{doi:10.1090/S0002-9939-1955-0069229-1}.
+
+\bibitem{AABN}
+K. Avrachenkov, U. Ayesta, P. Brown, and R. N\'u\~nez-Queija, Discriminatory processor sharing revisited, in: \emph{Proc. IEEE
+INFOCOM 2005}, vol. 2, 784-795. \href{https://doi.org/10.1109/INFCOM.2005.1498310}{doi:10.1109/INFCOM.2005.1498310}.
+
+\bibitem{BVW}
+C. Buyukkoc, P. Varaiya, and J. Walrand, The $c\mu$ rule revisited, \emph{Adv. in Appl. Probab.} \textbf{17} (1985), 237-238.
+\href{https://doi.org/10.2307/1427064}{doi:10.2307/1427064}.
+
+\bibitem{DABP}
+J. Doncel, U. Ayesta, O. Brun, and B. Prabhu, A resource-sharing game with relative priorities, \emph{Perform. Eval.} \textbf{79}
+(2014), 287-305. \href{https://doi.org/10.1016/j.peva.2014.07.018}{doi:10.1016/j.peva.2014.07.018}.
+
+\bibitem{FMI}
+G. Fayolle, I. Mitrani, and R. Iasnogorodski, Sharing a processor among many job classes, \emph{J. ACM} \textbf{27} (1980),
+519-532. \href{https://doi.org/10.1145/322203.322212}{doi:10.1145/322203.322212}.
+
+\bibitem{Gr}
+S. Grishechkin, On a relationship between processor-sharing queues and Crump-Mode-Jagers branching processes, \emph{Adv. in Appl.
+Probab.} \textbf{24} (1992), 653-698. \href{https://doi.org/10.2307/1427484}{doi:10.2307/1427484}.
+
+\bibitem{GHV}
+M. K. Gupta, N. Hemachandra, and J. Venkateswaran, Some parameterized dynamic priority policies for two-class M/G/1 queues, \emph{ACM
+Trans. Model. Perform. Eval. Comput. Syst.} \textbf{5} (2020), no. 2, 1-37. Equation numbers refer to
+\href{https://arxiv.org/abs/1804.03564}{arXiv:1804.03564}.
+
+\bibitem{HW97}
+M. Haviv and J. van der Wal, Equilibrium strategies for processor sharing and random queues with relative priorities, \emph{Probab. Engrg.
+Inform. Sci.} \textbf{11} (1997), 403-412. \href{https://doi.org/10.1017/S0269964800004940}{doi:10.1017/S0269964800004940}.
+
+\bibitem{HW07}
+M. Haviv and J. van der Wal, Waiting times in queues with relative priorities, \emph{Oper. Res. Lett.} \textbf{35} (2007), 591-594.
+\href{https://doi.org/10.1016/j.orl.2006.10.003}{doi:10.1016/j.orl.2006.10.003}.
+
+\bibitem{He}
+Z. He, Ordered weights reduce stationary mean sojourn time in discriminatory processor sharing, preprint WRS-P012338, World
+Research State, 24 December 2026. \url{https://worldresearchstate.com/research/papers/WRS-P012338/v/1/}.
+
+\bibitem{IAV}
+A. Izagirre, U. Ayesta, and I. M. Verloop, Sojourn time approximations for a discriminatory processor sharing queue, \emph{ACM Trans.
+Model. Perform. Eval. Comput. Syst.} \textbf{1} (2016), no. 1, article 5.
+\href{https://doi.org/10.1145/2812807}{doi:10.1145/2812807}, \href{https://hal.science/hal-01089833}{hal-01089833}.
+
+\bibitem{IVA}
+A. Izagirre, I. M. Verloop, and U. Ayesta, Heavy-traffic analysis of a non-preemptive multi-class queue with relative priorities,
+\emph{Probab. Engrg. Inform. Sci.} \textbf{29} (2015), 153-180.
+\href{https://doi.org/10.1017/S0269964814000278}{doi:10.1017/S0269964814000278}.
+
+\bibitem{K22}
+B. Kim, Monotonicity of the mean queue size in DPS systems, \emph{Queueing Syst.} \textbf{100} (2022), 209-211.
+\href{https://doi.org/10.1007/s11134-022-09779-2}{doi:10.1007/s11134-022-09779-2}.
+
+\bibitem{KK06}
+B. Kim and J. Kim, Comparison of DPS and PS systems according to DPS weights, \emph{IEEE Commun. Lett.} \textbf{10} (2006), 558-560.
+\href{https://doi.org/10.1109/LCOMM.2006.1673012}{doi:10.1109/LCOMM.2006.1673012}.
+
+\bibitem{KKK}
+B. Kim, J. Kim, and J. Kim, Counterexamples to conjectures on discriminatory processor sharing and generalized processor sharing
+systems, \emph{Oper. Res. Lett.} \textbf{41} (2013), 454-456.
+\href{https://doi.org/10.1016/j.orl.2013.05.007}{doi:10.1016/j.orl.2013.05.007}.
+
+\bibitem{KKK11}
+J. Kim, J. Kim, and B. Kim, Analysis of the M/G/1 queue with discriminatory random order service policy, \emph{Perform. Eval.}
+\textbf{68} (2011), 256-270. \href{https://doi.org/10.1016/j.peva.2010.12.001}{doi:10.1016/j.peva.2010.12.001}.
+
+\bibitem{KK04}
+J. Kim and B. Kim, Sojourn time distribution in the M/M/1 queue with discriminatory processor-sharing, \emph{Perform. Eval.}
+\textbf{58} (2004), 341-365. \href{https://doi.org/10.1016/j.peva.2004.05.005}{doi:10.1016/j.peva.2004.05.005}.
+
+\bibitem{Kl67}
+L. Kleinrock, Time-shared systems: a theoretical treatment, \emph{J. ACM} \textbf{14} (1967), 242-261.
+\href{https://doi.org/10.1145/321386.321388}{doi:10.1145/321386.321388}.
+
+\bibitem{MH}
+I. Mitrani and J. H. Hine, Complete parameterized families of job scheduling strategies, \emph{Acta Inform.} \textbf{8} (1977),
+61-73. \href{https://doi.org/10.1007/BF00276184}{doi:10.1007/BF00276184}. Section numbers refer to
+\href{http://www.cs.ncl.ac.uk/publications/trs/papers/81.pdf}{Technical Report 81}, Computing Laboratory, University of Newcastle upon Tyne, 1975.
+
+\bibitem{Os}
+N. Osipova, Comparison of the discriminatory processor sharing policies, INRIA Research Report 6475, 2008.
+\href{https://arxiv.org/abs/0803.2129}{arXiv:0803.2129}.
+
+\bibitem{RS96}
+K. M. Rege and B. Sengupta, Queue-length distribution for the discriminatory processor-sharing queue, \emph{Oper. Res.} \textbf{44}
+(1996), 653-657. \href{https://doi.org/10.1287/opre.44.4.653}{doi:10.1287/opre.44.4.653}.
+
+\bibitem{SNO}
+M. Sakata, S. Noguchi, and J. Oizumi, An analysis of the M/G/1 queue under round-robin scheduling, \emph{Oper. Res.} \textbf{19}
+(1971), 371-385. \href{https://doi.org/10.1287/opre.19.2.371}{doi:10.1287/opre.19.2.371}.
+
+\bibitem{Sh}
+J. G. Shanthikumar, DFR property of first-passage times and its preservation under geometric compounding, \emph{Ann. Probab.}
+\textbf{16} (1988), 397-406. \href{https://doi.org/10.1214/aop/1176991910}{doi:10.1214/aop/1176991910}.
+
+\bibitem{VAB}
+I. M. Verloop, U. Ayesta, and S. C. Borst, Monotonicity properties for multi-class queueing systems, \emph{Discrete Event Dyn. Syst.}
+\textbf{20} (2010), 473-509. \href{https://doi.org/10.1007/s10626-009-0069-4}{doi:10.1007/s10626-009-0069-4}.
+
+\bibitem{VAN}
+I. M. Verloop, U. Ayesta, and R. N\'u\~nez-Queija, Heavy-traffic analysis of a multiple-phase network with discriminatory processor
+sharing, \emph{Oper. Res.} \textbf{59} (2011), 648-660. \href{https://doi.org/10.1287/opre.1110.0914}{doi:10.1287/opre.1110.0914}.
+
+\bibitem{Wi}
+A. Wintner, \emph{Asymptotic Distributions and Infinite Convolutions}, Edwards Brothers, Ann Arbor, 1938.
+
+\end{thebibliography}
+
+\end{document}
