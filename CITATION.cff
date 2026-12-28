@@ -7,6 +7,7 @@ authors:
     given-names: Dylan
 version: 1.0.0
 date-released: 2026-12-24
+url: "https://hexagonmath.org/2612.10480"
 license: MIT
 abstract: >-
   In 2006 B. Kim and J. Kim conjectured that the mean number of jobs in the M/M/1 queue with discriminatory
