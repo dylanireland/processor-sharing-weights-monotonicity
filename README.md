@@ -7,6 +7,8 @@ mean number of jobs [1]. The paper in this repository, [paper.tex](paper.tex), p
 what happens to every single class. Zixuan He proved the conjecture independently, in a preprint of 24 December
 2026 [10].
 
+The paper is on Hexagon: [hexagon:2612.10480](https://hexagonmath.org/2612.10480).
+
 ## The queue
 
 One server works on all jobs that are present. The jobs belong to classes, and every class has a weight. A job
