@@ -68,7 +68,6 @@ recomputes the table in the paper.
 
 This takes less than a minute. It shares no code with the first program and does not use the linear equations. It
 computes the long run behavior of a few queues from their rules alone and compares the result with the formulas.
-Both programs run on GitHub after every change.
 
 The programs only cover examples. That the statements hold in general rests on the proof, which does not use them.
 
